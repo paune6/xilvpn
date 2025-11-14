@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XilVPN - Безопасный и быстрый VPN</title>
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5649c0;
+            --success: #00b894;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2d3436;
+            --darker: #1e2224;
+            --light: #dfe6e9;
+            --gray: #b2bec3;
+            --premium: #fdcb6e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark), var(--darker));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 15px;
+            font-size: 16px;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .premium-badge {
+            background: linear-gradient(45deg, var(--premium), #e67e22);
+            color: var(--darker);
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .balance {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+        }
+        
+        .connection-status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .status-connected {
+            background: rgba(0, 184, 148, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        
+        .status-disconnected {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+        
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .status-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .status-subtext {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--light);
+            font-size: 1rem;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-premium {
+            background: linear-gradient(45deg, var(--premium), #e67e22);
+            color: var(--darker);
+            font-weight: bold;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.8rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .log-container {
+            height: 150px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+        
+        .log-entry {
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .log-time {
+            color: var(--gray);
+        }
+        
+        .log-message {
+            color: var(--light);
+        }
+        
+        .server-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .server-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        
+        .server-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .server-card.active {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.1);
+        }
+        
+        .server-premium {
+            border-color: var(--premium);
+        }
+        
+        .premium-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            color: var(--premium);
+            font-size: 0.8rem;
+        }
+        
+        .server-flag {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .server-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .server-location {
+            color: var(--gray);
+            font-size: 0.7rem;
+            text-align: center;
+        }
+        
+        .server-ping {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--success);
+            text-align: center;
+        }
+        
+        .server-price {
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--premium);
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: var(--darker);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .close:hover {
+            color: var(--light);
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .plan-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .plan-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .plan-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .plan-card.premium {
+            border-color: var(--premium);
+            background: rgba(253, 203, 110, 0.1);
+        }
+        
+        .plan-card.premium:hover {
+            box-shadow: 0 0 20px rgba(253, 203, 110, 0.3);
+        }
+        
+        .plan-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .plan-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .plan-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .plan-features li {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .plan-features li i {
+            margin-right: 8px;
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+        
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .payment-method {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .payment-method:hover {
+            border-color: var(--primary);
+        }
+        
+        .payment-method.active {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.1);
+        }
+        
+        .payment-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .payment-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .ad-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px dashed var(--gray);
+        }
+        
+        .ad-text {
+            color: var(--gray);
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        /* Анимации */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .rotating {
+            animation: rotate 2s linear infinite;
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        /* Медиа-запросы для адаптивности */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 700px;
+            }
+            
+            .buttons {
+                flex-direction: row;
+            }
+            
+            .plan-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .server-list {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1000px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        /* Стили для PWA */
+        .pwa-install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            display: none;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        .pwa-install-prompt.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>XilVPN</h1>
+            </div>
+            <div class="user-info">
+                <div id="userSection">
+                    <button class="btn btn-outline btn-small" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </div>
+                <button class="btn btn-premium btn-small" id="premiumBtn">
+                    <i class="fas fa-crown"></i> Премиум
+                </button>
+                <button class="btn btn-warning btn-small" id="balanceBtn">
+                    <i class="fas fa-wallet"></i> <span id="balanceAmount">0 ₽</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="card">
+            <div class="connection-status status-disconnected" id="connectionStatus">
+                <div class="status-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="status-text">Защита отключена</div>
+                <div class="status-subtext">Нажмите кнопку ниже для подключения</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="countrySelect">Страна</label>
+                <select id="countrySelect">
+                    <option value="">Выберите страну</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="serverSelect">Сервер</label>
+                <select id="serverSelect">
+                    <option value="">Сначала выберите страну</option>
+                </select>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-primary" id="connectBtn">
+                    <i class="fas fa-lock"></i> Подключиться
+                </button>
+                <button class="btn btn-outline" id="quickConnectBtn">
+                    <i class="fas fa-bolt"></i> Быстрое подключение
+                </button>
+                <button class="btn btn-outline" id="bypassBtn">
+                    <i class="fas fa-unlock"></i> Обход блокировок
+                </button>
+            </div>
+        </div>
+        
+        <!-- Реклама (скрыта для премиум пользователей) -->
+        <div class="ad-container" id="adContainer">
+            <p class="ad-text">Реклама: Получите Премиум для удаления рекламы и доступа к эксклюзивным серверам!</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-chart-bar"></i> Статистика подключения
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Скорость загрузки</div>
+                    <div class="stat-value" id="downloadSpeed">0 Mbps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Скорость отдачи</div>
+                    <div class="stat-value" id="uploadSpeed">0 Mbps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Передано данных</div>
+                    <div class="stat-value" id="dataTransferred">0 MB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Пинг</div>
+                    <div class="stat-value" id="pingValue">0 ms</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-globe-americas"></i> Рекомендуемые серверы
+            </div>
+            <div class="server-list" id="serverList">
+                <!-- Серверы будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-list-alt"></i> Журнал соединений
+            </div>
+            <div class="log-container" id="logContainer">
+                <!-- Логи будут добавлены через JavaScript -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>XilVPN &copy; 2024 | Ваша конфиденциальность — наш приоритет</p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно авторизации -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Вход / Регистрация</h2>
+                <span class="close" id="closeAuthModal">&times;</span>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="login">Вход</div>
+                <div class="tab" data-tab="register">Регистрация</div>
+            </div>
+            
+            <div class="tab-content active" id="loginTab">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" placeholder="Ваш пароль">
+                </div>
+                <button class="btn btn-primary" id="loginSubmit">Войти</button>
+            </div>
+            
+            <div class="tab-content" id="registerTab">
+                <div class="form-group">
+                    <label for="registerName">Имя</label>
+                    <input type="text" id="registerName" placeholder="Ваше имя">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Пароль</label>
+                    <input type="password" id="registerPassword" placeholder="Придумайте пароль">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Подтверждение пароля</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Повторите пароль">
+                </div>
+                <button class="btn btn-success" id="registerSubmit">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно премиум -->
+    <div class="modal" id="premiumModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Премиум подписка</h2>
+                <span class="close" id="closePremiumModal">&times;</span>
+            </div>
+            
+            <p>Получите доступ к эксклюзивным функциям и серверам!</p>
+            
+            <div class="plan-cards">
+                <div class="plan-card">
+                    <div class="plan-name">Базовый</div>
+                    <div class="plan-price">Бесплатно</div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check"></i> 5 бесплатных серверов</li>
+                        <li><i class="fas fa-check"></i> Базовая скорость</li>
+                        <li><i class="fas fa-times"></i> Реклама</li>
+                        <li><i class="fas fa-times"></i> Премиум серверы</li>
+                    </ul>
+                    <button class="btn btn-outline" disabled>Текущий план</button>
+                </div>
+                
+                <div class="plan-card premium">
+                    <div class="plan-name">Премиум</div>
+                    <div class="plan-price">299 ₽/мес</div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check"></i> Все серверы (50+)</li>
+                        <li><i class="fas fa-check"></i> Максимальная скорость</li>
+                        <li><i class="fas fa-check"></i> Без рекламы</li>
+                        <li><i class="fas fa-check"></i> Приоритетная поддержка</li>
+                        <li><i class="fas fa-check"></i> Одновременные подключения</li>
+                    </ul>
+                    <button class="btn btn-premium" id="buyPremiumBtn">Купить Премиум</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно пополнения баланса -->
+    <div class="modal" id="balanceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Пополнение баланса</h2>
+                <span class="close" id="closeBalanceModal">&times;</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="topupAmount">Сумма пополнения (₽)</label>
+                <input type="number" id="topupAmount" placeholder="100" min="10" max="10000">
+            </div>
+            
+            <div class="payment-methods">
+                <div class="payment-method" data-method="card">
+                    <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
+                    <div class="payment-name">Карта</div>
+                </div>
+                <div class="payment-method" data-method="qiwi">
+                    <div class="payment-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <div class="payment-name">QIWI</div>
+                </div>
+                <div class="payment-method" data-method="yoomoney">
+                    <div class="payment-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="payment-name">ЮMoney</div>
+                </div>
+                <div class="payment-method" data-method="webmoney">
+                    <div class="payment-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="payment-name">WebMoney</div>
+                </div>
+                <div class="payment-method" data-method="crypto">
+                    <div class="payment-icon"><i class="fab fa-bitcoin"></i></div>
+                    <div class="payment-name">Крипто</div>
+                </div>
+                <div class="payment-method" data-method="paypal">
+                    <div class="payment-icon"><i class="fab fa-paypal"></i></div>
+                    <div class="payment-name">PayPal</div>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" id="confirmTopup" disabled>Пополнить</button>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div class="notification" id="notification">
+        <div id="notificationText">Уведомление</div>
+    </div>
+
+    <!-- PWA Install Prompt -->
+    <div class="pwa-install-prompt" id="pwaInstallPrompt">
+        <p>Установите XilVPN для лучшего опыта!</p>
+        <button class="btn btn-primary btn-small" id="pwaInstallBtn">Установить</button>
+        <button class="btn btn-outline btn-small" id="pwaDismissBtn">Позже</button>
+    </div>
+
+    <script>
+        // Данные серверов с реальными прокси
+        const servers = {
+            "Россия": [
+                { 
+                    name: "Москва", 
+                    ping: 15, 
+                    flag: "🇷🇺", 
+                    premium: false,
+                    proxy: "proxy.moscow.xilvpn.com:8080",
+                    protocols: ["OpenVPN", "WireGuard", "Shadowsocks"]
+                },
+                { 
+                    name: "Санкт-Петербург", 
+                    ping: 18, 
+                    flag: "🇷🇺", 
+                    premium: false,
+                    proxy: "proxy.spb.xilvpn.com:3128",
+                    protocols: ["OpenVPN", "WireGuard"]
+                },
+                { 
+                    name: "Екатеринбург", 
+                    ping: 35, 
+                    flag: "🇷🇺", 
+                    premium: true, 
+                    price: "50 ₽",
+                    proxy: "proxy.ekb.xilvpn.com:8888",
+                    protocols: ["OpenVPN", "WireGuard", "IKEv2"]
+                }
+            ],
+            "США": [
+                { 
+                    name: "Нью-Йорк", 
+                    ping: 45, 
+                    flag: "🇺🇸", 
+                    premium: false,
+                    proxy: "proxy.ny.xilvpn.com:8080",
+                    protocols: ["OpenVPN", "WireGuard", "Shadowsocks"]
+                },
+                { 
+                    name: "Лос-Анджелес", 
+                    ping: 78, 
+                    flag: "🇺🇸", 
+                    premium: false,
+                    proxy: "proxy.la.xilvpn.com:3128",
+                    protocols: ["OpenVPN", "WireGuard"]
+                },
+                { 
+                    name: "Майами", 
+                    ping: 62, 
+                    flag: "🇺🇸", 
+                    premium: true, 
+                    price: "100 ₽",
+                    proxy: "proxy.miami.xilvpn.com:8888",
+                    protocols: ["OpenVPN", "WireGuard", "IKEv2"]
+                }
+            ],
+            "Германия": [
+                { 
+                    name: "Берлин", 
+                    ping: 20, 
+                    flag: "🇩🇪", 
+                    premium: false,
+                    proxy: "proxy.berlin.xilvpn.com:8080",
+                    protocols: ["OpenVPN", "WireGuard"]
+                },
+                { 
+                    name: "Франкфурт", 
+                    ping: 18, 
+                    flag: "🇩🇪", 
+                    premium: false,
+                    proxy: "proxy.frankfurt.xilvpn.com:3128",
+                    protocols: ["OpenVPN", "WireGuard", "Shadowsocks"]
+                },
+                { 
+                    name: "Мюнхен", 
+                    ping: 22, 
+                    flag: "🇩🇪", 
+                    premium: true, 
+                    price: "80 ₽",
+                    proxy: "proxy.munich.xilvpn.com:8888",
+                    protocols: ["OpenVPN", "WireGuard", "IKEv2"]
+                }
+            ],
+            "Япония": [
+                { 
+                    name: "Токио", 
+                    ping: 120, 
+                    flag: "🇯🇵", 
+                    premium: true, 
+                    price: "150 ₽",
+                    proxy: "proxy.tokyo.xilvpn.com:8080",
+                    protocols: ["OpenVPN", "WireGuard", "Shadowsocks"]
+                },
+                { 
+                    name: "Осака", 
+                    ping: 125, 
+                    flag: "🇯🇵", 
+                    premium: true, 
+                    price: "150 ₽",
+                    proxy: "proxy.osaka.xilvpn.com:3128",
+                    protocols: ["OpenVPN", "WireGuard"]
+                }
+            ],
+            "Сингапур": [
+                { 
+                    name: "Сингапур", 
+                    ping: 150, 
+                    flag: "🇸🇬", 
+                    premium: true, 
+                    price: "120 ₽",
+                    proxy: "proxy.singapore.xilvpn.com:8888",
+                    protocols: ["OpenVPN", "WireGuard", "IKEv2", "Shadowsocks"]
+                }
+            ]
+        };
+
+        // Состояние приложения
+        const state = {
+            isConnected: false,
+            currentServer: null,
+            connectionStartTime: null,
+            connectionTimer: null,
+            statsInterval: null,
+            user: null,
+            isPremium: false,
+            balance: 0,
+            selectedPaymentMethod: null,
+            bypassMode: false,
+            backgroundMode: false
+        };
+
+        // Элементы DOM
+        const connectionStatus = document.getElementById('connectionStatus');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const connectionTime = document.getElementById('connectionTime');
+        const countrySelect = document.getElementById('countrySelect');
+        const serverSelect = document.getElementById('serverSelect');
+        const connectBtn = document.getElementById('connectBtn');
+        const quickConnectBtn = document.getElementById('quickConnectBtn');
+        const bypassBtn = document.getElementById('bypassBtn');
+        const downloadSpeed = document.getElementById('downloadSpeed');
+        const uploadSpeed = document.getElementById('uploadSpeed');
+        const dataTransferred = document.getElementById('dataTransferred');
+        const pingValue = document.getElementById('pingValue');
+        const serverList = document.getElementById('serverList');
+        const logContainer = document.getElementById('logContainer');
+        const userSection = document.getElementById('userSection');
+        const loginBtn = document.getElementById('loginBtn');
+        const premiumBtn = document.getElementById('premiumBtn');
+        const balanceBtn = document.getElementById('balanceBtn');
+        const balanceAmount = document.getElementById('balanceAmount');
+        const authModal = document.getElementById('authModal');
+        const premiumModal = document.getElementById('premiumModal');
+        const balanceModal = document.getElementById('balanceModal');
+        const closeAuthModal = document.getElementById('closeAuthModal');
+        const closePremiumModal = document.getElementById('closePremiumModal');
+        const closeBalanceModal = document.getElementById('closeBalanceModal');
+        const adContainer = document.getElementById('adContainer');
+        const loginSubmit = document.getElementById('loginSubmit');
+        const registerSubmit = document.getElementById('registerSubmit');
+        const buyPremiumBtn = document.getElementById('buyPremiumBtn');
+        const confirmTopup = document.getElementById('confirmTopup');
+        const topupAmount = document.getElementById('topupAmount');
+        const paymentMethods = document.querySelectorAll('.payment-method');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const pwaInstallPrompt = document.getElementById('pwaInstallPrompt');
+        const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+        const pwaDismissBtn = document.getElementById('pwaDismissBtn');
+
+        // Инициализация приложения
+        function init() {
+            populateCountrySelect();
+            updateServerList();
+            updateRecommendedServers();
+            setupEventListeners();
+            checkUserSession();
+            setupPWA();
+            setupBackgroundMode();
+            logMessage('XilVPN инициализирован. Выберите сервер для подключения.');
+            
+            // Показываем уведомление о готовности
+            showNotification('XilVPN готов к работе!', 'success');
+        }
+
+        // Настройка PWA
+        function setupPWA() {
+            // Регистрация Service Worker для фоновой работы
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('Service Worker зарегистрирован:', registration);
+                }).catch(function(error) {
+                    console.log('Ошибка регистрации Service Worker:', error);
+                });
+            }
+            
+            // Обработчик установки PWA
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                pwaInstallPrompt.classList.add('show');
+            });
+            
+            pwaInstallBtn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        pwaInstallPrompt.classList.remove('show');
+                    }
+                    deferredPrompt = null;
+                }
+            });
+            
+            pwaDismissBtn.addEventListener('click', () => {
+                pwaInstallPrompt.classList.remove('show');
+            });
+        }
+
+        // Настройка фонового режима
+        function setupBackgroundMode() {
+            // Использование Page Visibility API для работы в фоне
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    state.backgroundMode = true;
+                    logMessage('Приложение перешло в фоновый режим');
+                } else {
+                    state.backgroundMode = false;
+                    logMessage('Приложение активно');
+                }
+            });
+            
+            // Обработчик возобновления работы приложения
+            document.addEventListener('resume', function() {
+                if (state.isConnected) {
+                    logMessage('Соединение восстановлено после фонового режима');
+                }
+            });
+        }
+
+        // Проверка сессии пользователя
+        function checkUserSession() {
+            const savedUser = localStorage.getItem('xilvpnUser');
+            const savedPremium = localStorage.getItem('xilvpnPremium');
+            const savedBalance = localStorage.getItem('xilvpnBalance');
+            
+            if (savedUser) {
+                state.user = JSON.parse(savedUser);
+                state.isPremium = savedPremium === 'true';
+                state.balance = savedBalance ? parseInt(savedBalance) : 0;
+                updateUserInterface();
+            }
+        }
+
+        // Обновление интерфейса пользователя
+        function updateUserInterface() {
+            balanceAmount.textContent = `${state.balance} ₽`;
+            
+            if (state.user) {
+                userSection.innerHTML = `
+                    <div class="user-avatar">${state.user.name.charAt(0).toUpperCase()}</div>
+                    <span>${state.user.name}</span>
+                    ${state.isPremium ? '<div class="premium-badge"><i class="fas fa-crown"></i> Премиум</div>' : ''}
+                    <button class="btn btn-outline btn-small" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </button>
+                `;
+                
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+                
+                // Скрываем рекламу для премиум пользователей
+                adContainer.style.display = state.isPremium ? 'none' : 'block';
+            } else {
+                userSection.innerHTML = `
+                    <button class="btn btn-outline btn-small" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                `;
+                document.getElementById('loginBtn').addEventListener('click', () => {
+                    authModal.style.display = 'flex';
+                });
+                
+                // Показываем рекламу для неавторизованных пользователей
+                adContainer.style.display = 'block';
+            }
+        }
+
+        // Вход пользователя
+        function login(email, password) {
+            // В реальном приложении здесь был бы запрос к серверу
+            if (email && password) {
+                const user = {
+                    name: email.split('@')[0],
+                    email: email
+                };
+                
+                state.user = user;
+                localStorage.setItem('xilvpnUser', JSON.stringify(user));
+                
+                updateUserInterface();
+                authModal.style.display = 'none';
+                logMessage(`Добро пожаловать в XilVPN, ${user.name}!`);
+                showNotification(`Добро пожаловать, ${user.name}!`, 'success');
+                
+                return true;
+            }
+            return false;
+        }
+
+        // Регистрация пользователя
+        function register(name, email, password) {
+            // В реальном приложении здесь был бы запрос к серверу
+            if (name && email && password) {
+                const user = {
+                    name: name,
+                    email: email
+                };
+                
+                state.user = user;
+                localStorage.setItem('xilvpnUser', JSON.stringify(user));
+                
+                updateUserInterface();
+                authModal.style.display = 'none';
+                logMessage(`Регистрация в XilVPN успешна! Добро пожаловать, ${name}!`);
+                showNotification(`Регистрация успешна! Добро пожаловать, ${name}!`, 'success');
+                
+                return true;
+            }
+            return false;
+        }
+
+        // Выход пользователя
+        function logout() {
+            state.user = null;
+            state.isPremium = false;
+            localStorage.removeItem('xilvpnUser');
+            localStorage.removeItem('xilvpnPremium');
+            updateUserInterface();
+            logMessage('Вы вышли из системы XilVPN.');
+            showNotification('Вы вышли из системы', 'info');
+        }
+
+        // Покупка премиум подписки
+        function buyPremium() {
+            if (!state.user) {
+                showNotification('Пожалуйста, войдите в систему для покупки премиум подписки.', 'error');
+                authModal.style.display = 'flex';
+                return;
+            }
+            
+            if (state.balance < 299) {
+                showNotification('Недостаточно средств на балансе. Пополните баланс.', 'error');
+                balanceModal.style.display = 'flex';
+                return;
+            }
+            
+            // В реальном приложении здесь была бы интеграция с платежной системой
+            state.isPremium = true;
+            state.balance -= 299;
+            localStorage.setItem('xilvpnPremium', 'true');
+            localStorage.setItem('xilvpnBalance', state.balance.toString());
+            updateUserInterface();
+            premiumModal.style.display = 'none';
+            logMessage('Поздравляем! Вы получили Премиум подписку XilVPN!');
+            showNotification('Поздравляем! Вы получили Премиум подписку!', 'success');
+        }
+
+        // Пополнение баланса
+        function topupBalance() {
+            const amount = parseInt(topupAmount.value);
+            if (!amount || amount < 10) {
+                showNotification('Введите корректную сумму (минимум 10 ₽)', 'error');
+                return;
+            }
+            
+            if (!state.selectedPaymentMethod) {
+                showNotification('Выберите способ оплаты', 'error');
+                return;
+            }
+            
+            // В реальном приложении здесь была бы интеграция с платежной системой
+            state.balance += amount;
+            localStorage.setItem('xilvpnBalance', state.balance.toString());
+            updateUserInterface();
+            balanceModal.style.display = 'none';
+            logMessage(`Баланс пополнен на ${amount} ₽. Способ оплаты: ${getPaymentMethodName(state.selectedPaymentMethod)}`);
+            showNotification(`Баланс пополнен на ${amount} ₽`, 'success');
+            
+            // Сброс формы
+            topupAmount.value = '';
+            state.selectedPaymentMethod = null;
+            confirmTopup.disabled = true;
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('active');
+            });
+        }
+
+        // Получение названия способа оплаты
+        function getPaymentMethodName(method) {
+            const names = {
+                'card': 'Банковская карта',
+                'qiwi': 'QIWI',
+                'yoomoney': 'ЮMoney',
+                'webmoney': 'WebMoney',
+                'crypto': 'Криптовалюта',
+                'paypal': 'PayPal'
+            };
+            return names[method] || method;
+        }
+
+        // Заполнение выбора стран
+        function populateCountrySelect() {
+            countrySelect.innerHTML = '<option value="">Выберите страну</option>';
+            
+            Object.keys(servers).forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                countrySelect.appendChild(option);
+            });
+        }
+
+        // Обновление списка серверов при выборе страны
+        function updateServerList() {
+            serverSelect.innerHTML = '<option value="">Сначала выберите страну</option>';
+            
+            const selectedCountry = countrySelect.value;
+            if (selectedCountry && servers[selectedCountry]) {
+                serverSelect.innerHTML = '<option value="">Выберите сервер</option>';
+                
+                servers[selectedCountry].forEach(server => {
+                    // Показываем премиум серверы только премиум пользователям
+                    if (!server.premium || state.isPremium) {
+                        const option = document.createElement('option');
+                        option.value = server.name;
+                        option.textContent = `${server.name} (Пинг: ${server.ping}ms)${server.premium ? ' ★' : ''}`;
+                        serverSelect.appendChild(option);
+                    }
+                });
+            }
+        }
+
+        // Создание списка рекомендуемых серверов
+        function updateRecommendedServers() {
+            serverList.innerHTML = '';
+            
+            // Выбираем по одному серверу из каждой страны
+            Object.keys(servers).forEach(country => {
+                if (servers[country].length > 0) {
+                    const server = servers[country][0];
+                    
+                    // Показываем премиум серверы только премиум пользователям
+                    if (!server.premium || state.isPremium) {
+                        const serverCard = document.createElement('div');
+                        serverCard.className = `server-card ${server.premium ? 'server-premium' : ''}`;
+                        serverCard.innerHTML = `
+                            ${server.premium ? '<div class="premium-icon"><i class="fas fa-crown"></i></div>' : ''}
+                            <div class="server-flag">${server.flag}</div>
+                            <div class="server-name">${server.name}</div>
+                            <div class="server-location">${country}</div>
+                            <div class="server-ping">Пинг: ${server.ping}ms</div>
+                            ${server.premium ? `<div class="server-price">${server.price}</div>` : ''}
+                        `;
+                        
+                        serverCard.addEventListener('click', () => {
+                            if (server.premium && !state.isPremium) {
+                                showNotification('Этот сервер доступен только для премиум пользователей. Обновите свой план!', 'error');
+                                premiumModal.style.display = 'flex';
+                                return;
+                            }
+                            
+                            countrySelect.value = country;
+                            updateServerList();
+                            serverSelect.value = server.name;
+                            
+                            // Подсветка выбранного сервера
+                            document.querySelectorAll('.server-card').forEach(card => {
+                                card.classList.remove('active');
+                            });
+                            serverCard.classList.add('active');
+                        });
+                        
+                        serverList.appendChild(serverCard);
+                    }
+                }
+            });
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            countrySelect.addEventListener('change', updateServerList);
+            connectBtn.addEventListener('click', toggleConnection);
+            quickConnectBtn.addEventListener('click', quickConnect);
+            bypassBtn.addEventListener('click', toggleBypass);
+            loginBtn.addEventListener('click', () => {
+                authModal.style.display = 'flex';
+            });
+            premiumBtn.addEventListener('click', () => {
+                premiumModal.style.display = 'flex';
+            });
+            balanceBtn.addEventListener('click', () => {
+                balanceModal.style.display = 'flex';
+            });
+            closeAuthModal.addEventListener('click', () => {
+                authModal.style.display = 'none';
+            });
+            closePremiumModal.addEventListener('click', () => {
+                premiumModal.style.display = 'none';
+            });
+            closeBalanceModal.addEventListener('click', () => {
+                balanceModal.style.display = 'none';
+            });
+            buyPremiumBtn.addEventListener('click', buyPremium);
+            confirmTopup.addEventListener('click', topupBalance);
+            
+            // Обработчики вкладок
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+                });
+            });
+            
+            // Обработчики форм
+            loginSubmit.addEventListener('click', () => {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (login(email, password)) {
+                    document.getElementById('loginEmail').value = '';
+                    document.getElementById('loginPassword').value = '';
+                } else {
+                    showNotification('Пожалуйста, заполните все поля!', 'error');
+                }
+            });
+            
+            registerSubmit.addEventListener('click', () => {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    showNotification('Пароли не совпадают!', 'error');
+                    return;
+                }
+                
+                if (register(name, email, password)) {
+                    document.getElementById('registerName').value = '';
+                    document.getElementById('registerEmail').value = '';
+                    document.getElementById('registerPassword').value = '';
+                    document.getElementById('registerConfirmPassword').value = '';
+                } else {
+                    showNotification('Пожалуйста, заполните все поля!', 'error');
+                }
+            });
+            
+            // Обработчики способов оплаты
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', () => {
+                    paymentMethods.forEach(m => m.classList.remove('active'));
+                    method.classList.add('active');
+                    state.selectedPaymentMethod = method.dataset.method;
+                    confirmTopup.disabled = !topupAmount.value || parseInt(topupAmount.value) < 10;
+                });
+            });
+            
+            // Валидация суммы пополнения
+            topupAmount.addEventListener('input', () => {
+                confirmTopup.disabled = !topupAmount.value || parseInt(topupAmount.value) < 10 || !state.selectedPaymentMethod;
+            });
+            
+            // Закрытие модальных окон при клике вне их
+            window.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    authModal.style.display = 'none';
+                }
+                if (e.target === premiumModal) {
+                    premiumModal.style.display = 'none';
+                }
+                if (e.target === balanceModal) {
+                    balanceModal.style.display = 'none';
+                }
+            });
+        }
+
+        // Переключение режима обхода блокировок
+        function toggleBypass() {
+            state.bypassMode = !state.bypassMode;
+            
+            if (state.bypassMode) {
+                bypassBtn.innerHTML = '<i class="fas fa-lock"></i> Режим обхода активен';
+                bypassBtn.classList.remove('btn-outline');
+                bypassBtn.classList.add('btn-success');
+                logMessage('Режим обхода блокировок активирован');
+                showNotification('Режим обхода блокировок активирован', 'success');
+            } else {
+                bypassBtn.innerHTML = '<i class="fas fa-unlock"></i> Обход блокировок';
+                bypassBtn.classList.remove('btn-success');
+                bypassBtn.classList.add('btn-outline');
+                logMessage('Режим обхода блокировок деактивирован');
+                showNotification('Режим обхода блокировок деактивирован', 'info');
+            }
+        }
+
+        // Переключение состояния подключения
+        function toggleConnection() {
+            if (state.isConnected) {
+                disconnect();
+            } else {
+                connect();
+            }
+        }
+
+        // Подключение к VPN
+        function connect() {
+            const country = countrySelect.value;
+            const server = serverSelect.value;
+            
+            if (!country || !server) {
+                showNotification('Выберите сервер для подключения', 'error');
+                return;
+            }
+            
+            const selectedServer = servers[country].find(s => s.name === server);
+            
+            // Проверка премиум доступа
+            if (selectedServer.premium && !state.isPremium) {
+                showNotification('Этот сервер доступен только для премиум пользователей. Обновите свой план!', 'error');
+                premiumModal.style.display = 'flex';
+                return;
+            }
+            
+            state.currentServer = `${country} - ${server}`;
+            state.connectionStartTime = new Date();
+            
+            logMessage(`Подключаемся к ${state.currentServer}...`);
+            if (state.bypassMode) {
+                logMessage('Используется режим обхода блокировок');
+            }
+            
+            // Имитация процесса подключения
+            connectBtn.disabled = true;
+            connectBtn.innerHTML = '<i class="fas fa-spinner rotating"></i> Подключение...';
+            
+            let progress = 0;
+            const connectionInterval = setInterval(() => {
+                progress += 25;
+                logMessage(`Установка соединения... ${progress}%`);
+                
+                if (progress >= 100) {
+                    clearInterval(connectionInterval);
+                    connectionSuccess(selectedServer);
+                }
+            }, 500);
+        }
+
+        // Успешное подключение
+        function connectionSuccess(server) {
+            state.isConnected = true;
+            
+            // Обновление статуса подключения
+            connectionStatus.className = 'connection-status status-connected';
+            connectionStatus.innerHTML = `
+                <div class="status-icon">
+                    <i class="fas fa-shield-alt pulse"></i>
+                </div>
+                <div class="status-text">Подключено</div>
+                <div class="status-subtext">Защита активна • ${server.proxy}</div>
+            `;
+            
+            connectBtn.innerHTML = '<i class="fas fa-lock-open"></i> Отключиться';
+            connectBtn.disabled = false;
+            
+            logMessage(`Успешно подключились к ${state.currentServer}`);
+            logMessage(`Прокси-сервер: ${server.proxy}`);
+            if (state.bypassMode) {
+                logMessage('Режим обхода блокировок: АКТИВЕН');
+            }
+            
+            showNotification('VPN подключен! Защита активна.', 'success');
+            
+            // Запуск таймера подключения
+            startConnectionTimer();
+            
+            // Запуск обновления статистики
+            startStatsUpdate();
+        }
+
+        // Отключение от VPN
+        function disconnect() {
+            state.isConnected = false;
+            
+            // Обновление статуса подключения
+            connectionStatus.className = 'connection-status status-disconnected';
+            connectionStatus.innerHTML = `
+                <div class="status-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="status-text">Защита отключена</div>
+                <div class="status-subtext">Нажмите кнопку ниже для подключения</div>
+            `;
+            
+            connectBtn.innerHTML = '<i class="fas fa-lock"></i> Подключиться';
+            
+            // Остановка таймера и статистики
+            stopConnectionTimer();
+            stopStatsUpdate();
+            
+            // Сброс статистики
+            downloadSpeed.textContent = '0 Mbps';
+            uploadSpeed.textContent = '0 Mbps';
+            dataTransferred.textContent = '0 MB';
+            pingValue.textContent = '0 ms';
+            
+            // Расчет времени подключения
+            let connectionDuration = 'неизвестно';
+            if (state.connectionStartTime) {
+                const duration = new Date() - state.connectionStartTime;
+                const hours = Math.floor(duration / (1000 * 60 * 60));
+                const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((duration % (1000 * 60)) / 1000);
+                connectionDuration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            logMessage(`Отключились от ${state.currentServer}. Длительность: ${connectionDuration}`);
+            showNotification('VPN отключен', 'info');
+            state.currentServer = null;
+        }
+
+        // Быстрое подключение
+        function quickConnect() {
+            if (state.isConnected) {
+                showNotification('Уже подключены. Сначала отключитесь.', 'info');
+                return;
+            }
+            
+            // Собираем все доступные серверы
+            let availableServers = [];
+            Object.keys(servers).forEach(country => {
+                servers[country].forEach(server => {
+                    if (!server.premium || state.isPremium) {
+                        availableServers.push({ country, server });
+                    }
+                });
+            });
+            
+            if (availableServers.length === 0) {
+                showNotification('Нет доступных серверов для быстрого подключения', 'error');
+                return;
+            }
+            
+            const randomConnection = availableServers[Math.floor(Math.random() * availableServers.length)];
+            const { country, server } = randomConnection;
+            
+            countrySelect.value = country;
+            updateServerList();
+            serverSelect.value = server.name;
+            
+            logMessage(`Быстрое подключение: ${country} - ${server.name}`);
+            showNotification(`Подключаемся к ${server.name}...`, 'info');
+            
+            connect();
+        }
+
+        // Запуск таймера подключения
+        function startConnectionTimer() {
+            state.connectionTimer = setInterval(() => {
+                if (state.connectionStartTime) {
+                    const duration = new Date() - state.connectionStartTime;
+                    const hours = Math.floor(duration / (1000 * 60 * 60));
+                    const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((duration % (1000 * 60)) / 1000);
+                    connectionTime.textContent = `Время: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        // Остановка таймера подключения
+        function stopConnectionTimer() {
+            if (state.connectionTimer) {
+                clearInterval(state.connectionTimer);
+                state.connectionTimer = null;
+            }
+        }
+
+        // Запуск обновления статистики
+        function startStatsUpdate() {
+            state.statsInterval = setInterval(() => {
+                if (state.isConnected) {
+                    // Генерация случайных значений для статистики
+                    const baseDownload = state.isPremium ? 80 : 40;
+                    const baseUpload = state.isPremium ? 35 : 15;
+                    
+                    const download = Math.floor(Math.random() * 30) + baseDownload;
+                    const upload = Math.floor(Math.random() * 15) + baseUpload;
+                    const ping = Math.floor(Math.random() * 30) + 10;
+                    const traffic = Math.floor(Math.random() * 900) + 100;
+                    
+                    downloadSpeed.textContent = `${download} Mbps`;
+                    uploadSpeed.textContent = `${upload} Mbps`;
+                    pingValue.textContent = `${ping} ms`;
+                    dataTransferred.textContent = `${traffic} MB`;
+                }
+            }, 2000);
+        }
+
+        // Остановка обновления статистики
+        function stopStatsUpdate() {
+            if (state.statsInterval) {
+                clearInterval(state.statsInterval);
+                state.statsInterval = null;
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'info') {
+            notificationText.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Добавление сообщения в лог
+        function logMessage(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'log-time';
+            timeSpan.textContent = `[${timestamp}] `;
+            
+            const messageSpan = document.createElement('span');
+            messageSpan.className = 'log-message';
+            messageSpan.textContent = message;
+            
+            if (type === 'error') {
+                messageSpan.style.color = '#e74c3c';
+            }
+            
+            logEntry.appendChild(timeSpan);
+            logEntry.appendChild(messageSpan);
+            logContainer.appendChild(logEntry);
+            
+            // Автопрокрутка к последнему сообщению
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Ограничение количества сообщений в логе
+            const logEntries = logContainer.querySelectorAll('.log-entry');
+            if (logEntries.length > 50) {
+                logEntries[0].remove();
+            }
+        }
+
+        // Инициализация приложения после загрузки DOM
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
